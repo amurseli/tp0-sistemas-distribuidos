@@ -46,8 +46,14 @@ services:
 def main():
     archivo_salida = sys.argv[1]
 
-    cantidad_clientes = int( sys.argv[2])
-    
+    try:
+        cantidad_clientes = int(sys.argv[2])
+        if cantidad_clientes < 1:
+            raise ValueError("La cantidad debe ser al menos 1")
+    except ValueError as e:
+        print(f"Error: El segundo parámetro debe ser un número entero positivo: {e}")
+        sys.exit(1)
+        
     generar_docker_compose(archivo_salida, cantidad_clientes)
 
 if __name__ == "__main__":
