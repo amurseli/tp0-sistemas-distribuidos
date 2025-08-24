@@ -16,5 +16,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build -mod vendor -o bin/client github.com/7574-
 
 FROM busybox:latest
 COPY --from=builder /build/bin/client /client
-COPY ./client/config.yaml /config.yaml
+#COPY ./client/config.yaml /config.yaml  
+#Esta línea copiaba als configs y era en parte culpable de que con la imagen se generasen las configs
 ENTRYPOINT ["/bin/sh"]

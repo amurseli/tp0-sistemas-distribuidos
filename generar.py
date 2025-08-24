@@ -12,6 +12,8 @@ services:
       - LOGGING_LEVEL=DEBUG
     networks:
       - testing_net
+    volumes:
+      - ./server/config.ini:/config.ini 
 """
     
     for i in range(1, cantidad_clientes + 1):
@@ -26,6 +28,8 @@ services:
       - testing_net
     depends_on:
       - server
+    volumes:
+      - ./client/config.yaml:/config.yaml 
 """
         contenido += cliente
 
@@ -53,7 +57,7 @@ def main():
     except ValueError as e:
         print(f"Error: El segundo parámetro debe ser un número entero positivo: {e}")
         sys.exit(1)
-        
+
     generar_docker_compose(archivo_salida, cantidad_clientes)
 
 if __name__ == "__main__":
