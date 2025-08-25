@@ -1,6 +1,6 @@
 import socket
 import logging
-
+import signal
 
 class Server:
     def __init__(self, port, listen_backlog):
@@ -8,6 +8,14 @@ class Server:
         self._server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._server_socket.bind(('', port))
         self._server_socket.listen(listen_backlog)
+        
+        self._running = True
+
+        signal.signal(signal.SIGTERM, self._handle_sigterm)
+
+    def _handle_sigterm(self, signum, frame):
+        logging.info('action: sigterm_received | result: terminating')
+        self._running = False
 
     def run(self):
         """
@@ -18,11 +26,24 @@ class Server:
         finishes, servers starts to accept new connections again
         """
 
-        # TODO: Modify this program to handle signal to graceful shutdown
-        # the server
-        while True:
-            client_sock = self.__accept_new_connection()
-            self.__handle_client_connection(client_sock)
+        while self._running:
+            try:
+                client_sock = self.__accept_new_connection()
+                if self._running:
+                    self.__handle_client_connection(client_sock)
+                else: # <-- Cierro conexión pq no estamos corriendo.
+                    if client_sock: 
+                        client_sock.close()
+            except Exception as e:
+                if self._running:
+                    logging.error(f"action: accept_connections | result: fail | error: {e}")
+                break
+
+        try:
+            self._server_socket.close()
+            logging.info('action: closing_socket | result: success')
+        except Exception as e:
+            logging.error(f'action: closing_server_socket | result: fail | error: {e}')
 
     def __handle_client_connection(self, client_sock):
         """
