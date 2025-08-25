@@ -50,8 +50,8 @@ def main():
 
     try:
         cantidad_clientes = int(sys.argv[2])
-        if cantidad_clientes < 1:
-            raise ValueError("La cantidad debe ser al menos 1")
+        if cantidad_clientes < 0:
+            raise ValueError("La cantidad debe ser al menos 0")
     except ValueError as e:
         print(f"Error: El segundo parámetro debe ser un número entero positivo: {e}")
         sys.exit(1)
