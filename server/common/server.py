@@ -8,6 +8,8 @@ class Server:
         self._server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._server_socket.bind(('', port))
         self._server_socket.listen(listen_backlog)
+
+        self._server_socket.settimeout(1.0)  
         
         self._running = True
 
@@ -27,23 +29,16 @@ class Server:
         """
 
         while self._running:
-            try:
-                client_sock = self.__accept_new_connection()
-                if self._running:
-                    self.__handle_client_connection(client_sock)
-                else: # <-- Cierro conexión pq no estamos corriendo.
-                    if client_sock: 
-                        client_sock.close()
-            except Exception as e:
-                if self._running:
-                    logging.error(f"action: accept_connections | result: fail | error: {e}")
-                break
-
+            client_sock = self.__accept_new_connection()
+            if client_sock: # Conexión válida
+                self.__handle_client_connection(client_sock)
+        
+        logging.info('action: shutdown | result: in_progress')
         try:
             self._server_socket.close()
-            logging.info('action: closing_socket | result: success')
+            logging.info('action: shutdown | result: success')
         except Exception as e:
-            logging.error(f'action: closing_server_socket | result: fail | error: {e}')
+            logging.error(f'action: shutdown | result: fail | error: {e}')
 
     def __handle_client_connection(self, client_sock):
         """
@@ -73,7 +68,15 @@ class Server:
         """
 
         # Connection arrived
-        logging.info('action: accept_connections | result: in_progress')
-        c, addr = self._server_socket.accept()
-        logging.info(f'action: accept_connections | result: success | ip: {addr[0]}')
+        try:
+            logging.info('action: accept_connections | result: in_progress')
+            c, addr = self._server_socket.accept()
+            logging.info(f'action: accept_connections | result: success | ip: {addr[0]}')
+        except socket.timeout:
+            #Esto no es un error, es el timeout del socket q uso para cerrar gracefully (pq esta función es bloqueante)
+            return None
+        except OSError as e:
+            if self._running:
+                logging.error(f'action: accept_connections | result: fail | error: {e}')
+            return None
         return c
